@@ -1,0 +1,401 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: social_posts
+    // Document ID: auto-generated
+    // Fields:
+    //   - platform: string (required, enum: YouTube, Facebook, Instagram, LinkedIn, General)
+    //   - url: string (required, format: uri)
+    //   - title: string (required)
+    //   - description: string (optional)
+    //   - createdAt: timestamp (required)
+    //   - authorUid: string (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "nataly.slob@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+             data.uid == request.auth.uid &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+             data.role in ['admin', 'agent', 'client_admin', 'client_user', 'user'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidSocialPost(data) {
+      return data.keys().hasAll(['platform', 'title', 'status', 'createdAt', 'authorUid']) &&
+             data.platform in ['YouTube', 'Facebook', 'Instagram', 'LinkedIn', 'Telegram', 'TikTok', 'General'] &&
+             (!('url' in data) || (data.url is string && data.url.size() < 1000)) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             (!('description' in data) || (data.description is string && data.description.size() < 1000)) &&
+             data.status in ['scheduled', 'posted', 'failed'] &&
+             data.createdAt is timestamp &&
+             data.authorUid == request.auth.uid;
+    }
+
+    function isValidSEOStat(data) {
+      return data.keys().hasAll(['keyword', 'position', 'createdAt']) &&
+             data.keyword is string && data.keyword.size() > 0 &&
+             data.position is number &&
+             (!('change' in data) || data.change is number) &&
+             (!('url' in data) || data.url is string) &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['ownerUserId', 'fullName', 'phone', 'status', 'createdAt']) &&
+             data.ownerUserId is string &&
+             data.fullName is string && data.fullName.size() > 0 && data.fullName.size() < 100 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() < 20 &&
+             (!('email' in data) || (data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"))) &&
+             data.status in ['new', 'in_progress', 'contacted', 'meeting_set', 'closed', 'not_relevant'] &&
+             data.createdAt is timestamp &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidProjectListing(data) {
+      return data.keys().hasAll(['userId', 'projectName', 'city', 'status', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.projectName is string && data.projectName.size() > 0 && data.projectName.size() < 200 &&
+             data.city is string && data.city.size() > 0 &&
+             data.status in ['draft', 'pending', 'published', 'rejected'] &&
+             data.createdAt is timestamp &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidApartmentType(data) {
+      return data.keys().hasAll(['projectId', 'apartmentTypeName', 'isActive']) &&
+             data.projectId is string &&
+             data.apartmentTypeName is string && data.apartmentTypeName.size() > 0 &&
+             data.isActive is bool;
+    }
+
+    function isValidApartmentPlan(data) {
+      return data.keys().hasAll(['apartmentTypeId', 'fileUrl', 'isPrimary']) &&
+             data.apartmentTypeId is string &&
+             data.fileUrl is string &&
+             data.isPrimary is bool;
+    }
+
+    function isValidPropertyListing(data) {
+      return data.keys().hasAll(['userId', 'city', 'rooms', 'price', 'status', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.city is string && data.city.size() > 0 &&
+             data.rooms is number &&
+             data.price is number &&
+             data.status in ['pending', 'published', 'rejected'] &&
+             data.createdAt is timestamp &&
+             (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidMediaFile(data) {
+      return data.keys().hasAll(['entityType', 'entityId', 'url', 'isPrimary']) &&
+             data.entityType in ['project', 'property', 'plan'] &&
+             data.entityId is string &&
+             data.url is string &&
+             data.isPrimary is bool;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'title', 'message', 'isRead', 'createdAt']) &&
+             data.userId is string &&
+             data.title is string &&
+             data.message is string &&
+             data.isRead is bool &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidAIAgent(data) {
+      return data.keys().hasAll(['name', 'type', 'status']) &&
+             data.name is string && data.name.size() > 0 &&
+             data.type is string &&
+             data.status in ['active', 'paused', 'review', 'error'] &&
+             (!('score' in data) || data.score is number) &&
+             (!('description' in data) || data.description is string) &&
+             (!('lastActive' in data) || data.lastActive is timestamp);
+    }
+
+    function isValidAIReport(data) {
+      return data.keys().hasAll(['title', 'category', 'status', 'createdAt']) &&
+             data.title is string && data.title.size() > 0 &&
+             data.category is string &&
+             data.status in ['pending', 'analyzed', 'reviewed'] &&
+             data.createdAt is timestamp &&
+             (!('fileUrl' in data) || data.fileUrl is string) &&
+             (!('uploadedBy' in data) || data.uploadedBy is string) &&
+             (!('analysis' in data) || data.analysis is string);
+    }
+
+    function isValidAITask(data) {
+      return data.keys().hasAll(['title', 'agentId', 'status', 'priority', 'createdAt']) &&
+             data.title is string && data.title.size() > 0 &&
+             data.agentId is string &&
+             data.status in ['pending', 'in_progress', 'completed', 'failed'] &&
+             data.priority in ['low', 'medium', 'high', 'critical'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidAIApproval(data) {
+      return data.keys().hasAll(['actionType', 'summary', 'agentId', 'status', 'createdAt']) &&
+             data.actionType is string &&
+             data.summary is string &&
+             data.agentId is string &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidDeployment(data) {
+      return data.keys().hasAll(['repo', 'status', 'version', 'createdAt', 'authorUid']) &&
+             data.repo is string && data.repo.size() > 0 &&
+             data.status in ['success', 'failed', 'pending'] &&
+             data.version is string &&
+             data.createdAt is timestamp &&
+             data.authorUid == request.auth.uid &&
+             (!('domain' in data) || (data.domain is string && data.domain.size() < 255));
+    }
+
+    function isValidSystemLog(data) {
+      return data.keys().hasAll(['level', 'message', 'source', 'createdAt']) &&
+             data.level in ['info', 'error', 'success', 'warning'] &&
+             data.message is string && data.message.size() > 0 && data.message.size() < 2000 &&
+             data.source is string && data.source.size() > 0 &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['userId', 'name', 'price', 'status', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.price is number && data.price >= 0 &&
+             data.status in ['pending', 'active', 'rejected'] &&
+             data.createdAt is timestamp &&
+             (!('description' in data) || (data.description is string && data.description.size() < 2000)) &&
+             (!('category' in data) || data.category is string) &&
+             (!('manufacturer' in data) || data.manufacturer is string) &&
+             (!('importer' in data) || data.importer is string) &&
+             (!('images' in data) || data.images is list);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['buyerId', 'sellerId', 'productId', 'amount', 'status', 'paymentStatus', 'createdAt']) &&
+             data.buyerId is string &&
+             data.sellerId is string &&
+             data.productId is string &&
+             data.amount is number && data.amount >= 0 &&
+             data.status in ['created', 'paid', 'pending_delivery', 'delivered', 'confirmed', 'escrow_release_pending', 'completed', 'dispute'] &&
+             data.paymentStatus in ['held_in_escrow', 'pending_approval', 'approved_for_release', 'released', 'refunded'] &&
+             data.createdAt is timestamp &&
+             (!('customerConfirmed' in data) || data.customerConfirmed is bool) &&
+             (!('shippingConfirmed' in data) || data.shippingConfirmed is bool) &&
+             (!('sellerConfirmed' in data) || data.sellerConfirmed is bool) &&
+             (!('escrowReleaseDate' in data) || data.escrowReleaseDate is timestamp);
+    }
+
+    function isValidSocialPublication(data) {
+      return data.keys().hasAll(['productId', 'platform', 'status', 'scheduledAt']) &&
+             data.productId is string &&
+             data.platform in ['Facebook', 'Instagram', 'LinkedIn', 'TikTok', 'Telegram', 'GoogleBusiness'] &&
+             data.status in ['pending', 'published', 'failed'] &&
+             data.scheduledAt is timestamp &&
+             (!('publishedAt' in data) || data.publishedAt is timestamp) &&
+             (!('error' in data) || data.error is string);
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasAll(['updatedAt']) &&
+             (!('githubToken' in data) || (data.githubToken is string && data.githubToken.size() < 200)) &&
+             (!('vercelToken' in data) || (data.vercelToken is string && data.vercelToken.size() < 200)) &&
+             (!('namecheapUser' in data) || (data.namecheapUser is string && data.namecheapUser.size() < 100)) &&
+             (!('namecheapKey' in data) || (data.namecheapKey is string && data.namecheapKey.size() < 200)) &&
+             data.updatedAt is timestamp;
+    }
+
+    match /user_settings/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isAuthenticated() && request.auth.uid == userId && isValidUserSettings(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /social_posts/{postId} {
+      // Anyone can read the social feed
+      allow read: if true;
+      
+      // Only admins can create, update, or delete posts
+      allow create: if isAdmin() && isValidSocialPost(request.resource.data);
+      allow update: if isAdmin() && isValidSocialPost(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /leads/{leadId} {
+      // Users can read leads assigned to them (ownerUserId)
+      allow read: if isAuthenticated() && (resource.data.ownerUserId == request.auth.uid || isAdmin());
+      
+      // Anyone can submit a lead
+      allow create: if isValidLead(request.resource.data);
+      
+      // Owners and admins can update leads
+      allow update: if isAuthenticated() && (resource.data.ownerUserId == request.auth.uid || isAdmin()) && isValidLead(request.resource.data);
+      
+      allow delete: if isAdmin();
+    }
+
+    match /project_listings/{listingId} {
+      allow read: if true; // Publicly readable if published, but let's allow all for now and filter in UI
+      allow create: if isAuthenticated() && isValidProjectListing(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin()) && isValidProjectListing(request.resource.data);
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+
+    match /apartment_types/{typeId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated(); // Simplified for now, should check project ownership
+    }
+
+    match /apartment_plans/{planId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    match /property_listings/{listingId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidPropertyListing(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin()) && isValidPropertyListing(request.resource.data);
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+
+    match /media_files/{fileId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated(); // System or user can create
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    match /ai_agents/{agentId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidAIAgent(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /ai_reports/{reportId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidAIReport(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /ai_tasks/{taskId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidAITask(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /ai_approvals/{approvalId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidAIApproval(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      // Users can read their own profile, admins can read all
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Users can create their own profile on first login, but only as 'user' unless they are the default admin
+      allow create: if isAuthenticated() && request.auth.uid == userId && 
+                   isValidUser(request.resource.data) &&
+                   (request.resource.data.role == 'user' || 
+                    (request.auth.token.email == "nataly.slob@gmail.com" && request.resource.data.role == 'admin'));
+      // Only admins can update roles, users can update other fields but not their role
+      allow update: if isAuthenticated() && (
+        (isAdmin() && isValidUser(request.resource.data)) ||
+        (request.auth.uid == userId && 
+         isValidUser(request.resource.data) && 
+         request.resource.data.role == resource.data.role)
+      );
+      // Only admins can delete users
+      allow delete: if isAdmin();
+    }
+
+    match /websites/{siteId} {
+      allow read: if true; // Publicly readable
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /deployments/{deploymentId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidDeployment(request.resource.data);
+      allow update: if isAdmin() && isValidDeployment(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /system_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && isValidSystemLog(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /seo_stats/{statId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidSEOStat(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true; // Publicly readable
+      allow create: if isAuthenticated() && isValidProduct(request.resource.data);
+      allow update: if isAuthenticated() && (
+        (resource.data.userId == request.auth.uid && isValidProduct(request.resource.data) && resource.data.status == 'pending') ||
+        isAdmin()
+      );
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid && resource.data.status == 'pending');
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.buyerId ||
+        request.auth.uid == resource.data.sellerId ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.buyerId && isValidOrder(request.resource.data);
+      allow update: if isAuthenticated() && (
+        (request.auth.uid == resource.data.buyerId && isValidOrder(request.resource.data)) ||
+        (request.auth.uid == resource.data.sellerId && isValidOrder(request.resource.data)) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /social_publications/{pubId} {
+      allow read: if isAdmin() || (isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'agent');
+      allow create, update: if isAdmin() || (isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'agent' && isValidSocialPublication(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,135 +1,162 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { motion } from 'motion/react';
+import { Building2, MapPin, ChevronRight, ArrowRight, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+const projects = [
+  {
+    id: '1',
+    title: 'The Platinum Towers',
+    location: 'Tel Aviv, Central District',
+    description: 'Ultra-luxury residential towers featuring panoramic Mediterranean views and world-class amenities.',
+    image: 'https://picsum.photos/seed/tower/1200/800',
+    status: 'Under Construction',
+    price: 'From ₪4.2M'
+  },
+  {
+    id: '2',
+    title: 'Emerald Gardens',
+    location: 'Herzliya Pituach',
+    description: 'Exclusive gated community with private villas, botanical gardens, and 24/7 concierge service.',
+    image: 'https://picsum.photos/seed/garden/1200/800',
+    status: 'Pre-Sale',
+    price: 'From ₪8.5M'
+  },
+  {
+    id: '3',
+    title: 'Skyline Heights',
+    location: 'Ramat Gan',
+    description: 'Modern urban living at its finest. High-tech apartments with smart home integration and rooftop infinity pool.',
+    image: 'https://picsum.photos/seed/skyline/1200/800',
+    status: 'Completed',
+    price: 'From ₪2.8M'
+  }
+];
 
 export default function Housing() {
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
-
-  if (submitted) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
-        <div className="max-w-md w-full bg-white p-10 rounded-3xl shadow-2xl text-center">
-          <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">✓</div>
-          <h2 className="text-3xl font-black mb-4 text-gray-900">Thank you for registering!</h2>
-          <p className="text-gray-600 mb-8">Your request has been received by the Workrocks system. The details have been forwarded to relevant developers and you will receive offers for suitable projects.</p>
-          <button onClick={() => setSubmitted(false)} className="bg-blue-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-800 transition">Submit Another Request</button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50 py-24 px-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-black text-blue-900 mb-6 uppercase tracking-tight">Housing Tenders Program</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">Register to receive new apartment offers from developers under special conditions.</p>
+    <div className="min-h-screen bg-enterprise-light pt-32 pb-24">
+      <div className="max-w-7xl mx-auto px-6">
+        {/* Header */}
+        <div className="max-w-3xl mb-20">
+          <p className="text-enterprise-gold font-black uppercase tracking-[0.3em] text-xs mb-4">Elite Living</p>
+          <h1 className="text-5xl md:text-8xl font-black text-enterprise-blue mb-8 tracking-tighter uppercase leading-[0.9]" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+            Housing <span className="text-enterprise-gold">Projects</span>
+          </h1>
+          <p className="text-slate-600 text-xl font-light leading-relaxed">
+            Explore our portfolio of premium residential developments. 
+            From high-rise luxury to serene gated communities, we define the future of living.
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
-          <div className="bg-white p-6 rounded-2xl shadow-md border-t-4 border-blue-600">
-            <h3 className="font-bold text-lg mb-2">Up to 10% Discount</h3>
-            <p className="text-gray-600 text-sm">Exclusive developer discounts for Workrocks members.</p>
+        {/* Featured Project */}
+        <motion.div 
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="relative rounded-[4rem] overflow-hidden shadow-2xl mb-24 group"
+        >
+          <div className="absolute inset-0">
+            <img 
+              src="https://picsum.photos/seed/luxury/1920/1080" 
+              alt="Featured Project" 
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-enterprise-blue via-enterprise-blue/40 to-transparent"></div>
           </div>
-          <div className="bg-white p-6 rounded-2xl shadow-md border-t-4 border-emerald-600">
-            <h3 className="font-bold text-lg mb-2">Low Down Payment</h3>
-            <p className="text-gray-600 text-sm">Only 10-15% required at contract signing.</p>
-          </div>
-          <div className="bg-white p-6 rounded-2xl shadow-md border-t-4 border-amber-500">
-            <h3 className="font-bold text-lg mb-2">No Index Linkage</h3>
-            <p className="text-gray-600 text-sm">Balance payment is not linked to construction indexes.</p>
-          </div>
-        </div>
-
-        <div className="bg-white p-8 md:p-12 rounded-[2rem] shadow-2xl border border-gray-100 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-600 to-emerald-400"></div>
           
-          <h2 className="text-3xl font-black mb-10 text-gray-900 border-b border-gray-100 pb-6">Registration Form</h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-8">
-            <div className="space-y-6">
-              <h3 className="text-xl font-bold text-blue-900">1. Personal Details</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <input type="text" placeholder="Full Name" className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required />
-                <input type="tel" placeholder="Mobile Phone" className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required />
-                <input type="email" placeholder="Email Address" className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required />
-                <select className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600">
-                  <option value="">Country of Residence</option>
-                  <option value="Israel">Israel</option>
-                  <option value="Georgia">Georgia</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
+          <div className="relative z-10 p-12 md:p-24 max-w-2xl">
+            <div className="flex items-center gap-3 text-enterprise-gold mb-6">
+              <Star className="w-6 h-6 fill-current" />
+              <span className="font-black uppercase tracking-widest text-sm">Project of the Year</span>
             </div>
-
-            <div className="space-y-6">
-              <h3 className="text-xl font-bold text-blue-900">2. Property Preferences</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <select className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required>
-                  <option value="">Country of Purchase</option>
-                  <option value="Israel">Israel</option>
-                  <option value="Georgia">Georgia</option>
-                  <option value="Other">Other</option>
-                </select>
-                <input type="text" placeholder="Desired City" className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required />
-                <select className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required>
-                  <option value="">Apartment Type</option>
-                  <option value="2">2 Rooms</option>
-                  <option value="3">3 Rooms</option>
-                  <option value="4">4 Rooms</option>
-                  <option value="5">5 Rooms</option>
-                  <option value="Garden">Garden Apartment</option>
-                  <option value="Penthouse">Penthouse</option>
-                  <option value="Any">Doesn't Matter</option>
-                </select>
-                <select className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required>
-                  <option value="">Estimated Budget</option>
-                  <option value="<2M">Up to 2,000,000 ILS</option>
-                  <option value="2M-3M">2,000,000 - 3,000,000 ILS</option>
-                  <option value=">3M">Over 3,000,000 ILS</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-6">
-              <h3 className="text-xl font-bold text-blue-900">3. Financial & Timeline</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <select className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required>
-                  <option value="">Available Equity</option>
-                  <option value="<200k">Up to 200,000 ILS</option>
-                  <option value="200k-400k">200,000 - 400,000 ILS</option>
-                  <option value="400k-700k">400,000 - 700,000 ILS</option>
-                  <option value=">700k">Over 700,000 ILS</option>
-                </select>
-                <select className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600" required>
-                  <option value="">Desired Purchase Timeline</option>
-                  <option value="Immediate">Immediate</option>
-                  <option value="3m">Within 3 Months</option>
-                  <option value="6m">Within 6 Months</option>
-                  <option value="12m">Within 1 Year</option>
-                </select>
-              </div>
-              <textarea rows={4} placeholder="Additional Notes (e.g., desired area, proximity to sea, investment property...)" className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 resize-none"></textarea>
-            </div>
-
-            <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
-              <label className="flex items-start gap-4 cursor-pointer">
-                <input type="checkbox" className="mt-1 w-5 h-5 text-blue-600 rounded focus:ring-blue-500" required />
-                <span className="text-sm text-gray-700 leading-relaxed">
-                  I confirm that this is a registration to receive offers under the developer housing tenders program. The apartments are from developers only (not purchasing groups). Expected occupancy is up to 12 months. All transactions are subject to signing a contract with the developer and include legal guarantees.
-                </span>
-              </label>
-            </div>
-
-            <button type="submit" className="w-full bg-emerald-600 text-white py-5 rounded-xl font-black text-xl hover:bg-emerald-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-              Register for Housing Offers
+            <h2 className="text-4xl md:text-6xl font-black text-white mb-6 uppercase tracking-tighter leading-none">The Grand <br />Residency</h2>
+            <p className="text-white/80 text-lg mb-10 font-light leading-relaxed">
+              A masterpiece of modern architecture located in the heart of the city. 
+              Experience unparalleled luxury with private elevators, personal spas, and 360-degree views.
+            </p>
+            <button className="gold-button px-10 py-5 flex items-center gap-3">
+              <span className="tracking-widest">EXPLORE MASTERPIECE</span>
+              <ArrowRight className="w-6 h-6" />
             </button>
-          </form>
+          </div>
+        </motion.div>
+
+        {/* Projects Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          {projects.map((project, index) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+              className="bg-white rounded-[3rem] overflow-hidden shadow-xl border border-slate-100 group hover:shadow-[0_40px_80px_-20px_rgba(0,33,71,0.15)] transition-all duration-500"
+            >
+              <div className="relative h-64 overflow-hidden">
+                <img 
+                  src={project.image} 
+                  alt={project.title} 
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute top-6 left-6 bg-enterprise-blue/90 backdrop-blur-md text-enterprise-gold text-[10px] font-black px-4 py-2 rounded-xl uppercase tracking-widest">
+                  {project.status}
+                </div>
+              </div>
+              
+              <div className="p-10">
+                <div className="flex items-center gap-2 text-slate-400 text-[10px] font-black uppercase tracking-widest mb-4">
+                  <MapPin size={14} className="text-enterprise-gold" />
+                  <span>{project.location}</span>
+                </div>
+                <h3 className="text-2xl font-black text-enterprise-blue mb-4 uppercase tracking-tight group-hover:text-enterprise-gold transition-colors">
+                  {project.title}
+                </h3>
+                <p className="text-slate-500 text-sm font-light leading-relaxed mb-8 line-clamp-2">
+                  {project.description}
+                </p>
+                <div className="flex items-center justify-between pt-8 border-t border-slate-100">
+                  <span className="text-enterprise-blue font-black text-lg tracking-tighter">{project.price}</span>
+                  <Link 
+                    to={`/housing/${project.id}`}
+                    className="w-12 h-12 bg-slate-50 text-enterprise-blue rounded-2xl flex items-center justify-center hover:bg-enterprise-gold hover:text-enterprise-blue transition-all duration-300"
+                  >
+                    <ChevronRight size={20} />
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
+
+        {/* CTA Section */}
+        <motion.div 
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="mt-32 bg-enterprise-blue rounded-[4rem] p-12 md:p-24 text-center relative overflow-hidden"
+        >
+          <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] rounded-full bg-enterprise-gold blur-[120px]"></div>
+          </div>
+          
+          <div className="relative z-10 max-w-3xl mx-auto">
+            <h2 className="text-4xl md:text-6xl font-black text-white mb-8 uppercase tracking-tighter leading-none">Ready to find your <br />dream home?</h2>
+            <p className="text-white/70 text-xl font-light mb-12 leading-relaxed">
+              Our expert agents are ready to guide you through our exclusive portfolio of luxury housing projects.
+            </p>
+            <div className="flex flex-wrap justify-center gap-6">
+              <button className="gold-button px-12 py-6 text-lg">
+                <span className="tracking-[0.2em]">CONSULT AN AGENT</span>
+              </button>
+              <button className="white-button !px-12 !py-6 !rounded-[2rem] !text-lg !tracking-[0.2em]">
+                VIEW ALL PROJECTS
+              </button>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </div>
   );

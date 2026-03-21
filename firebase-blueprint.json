@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "SocialPost": {
+      "title": "Social Post",
+      "description": "A post from social media platforms or a general link.",
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": ["YouTube", "Facebook", "Instagram", "LinkedIn", "Telegram", "TikTok", "General"],
+          "description": "The platform the post originates from."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The URL of the post or video."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the post."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the post."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "posted", "failed"],
+          "description": "Current status of the post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the post was added."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "The UID of the admin who added the post."
+        }
+      },
+      "required": ["platform", "title", "status", "createdAt", "authorUid"]
+    },
+    "SEOStat": {
+      "title": "SEO Stat",
+      "description": "Organic search performance data.",
+      "type": "object",
+      "properties": {
+        "keyword": { "type": "string" },
+        "position": { "type": "number" },
+        "change": { "type": "number" },
+        "url": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["keyword", "position", "createdAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "A new inquiry or potential customer contact.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": { "type": "string", "description": "The UID of the user who owns the listing." },
+        "companyName": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["project", "property"], "description": "Type of listing the lead came from." },
+        "sourceId": { "type": "string", "description": "ID of the project or property." },
+        "sourceTitle": { "type": "string", "description": "Title of the project or property." },
+        "fullName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_progress", "contacted", "meeting_set", "closed", "not_relevant"],
+          "description": "Current status of the lead."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUserId", "fullName", "phone", "status", "createdAt"]
+    },
+    "ProjectListing": {
+      "title": "Project Listing",
+      "description": "A real estate project from a developer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "country": { "type": "string" },
+        "city": { "type": "string" },
+        "projectName": { "type": "string" },
+        "address": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "buildingsCount": { "type": "number" },
+        "buildingHeight": { "type": "number" },
+        "apartmentsCount": { "type": "number" },
+        "occupancyDate": { "type": "string" },
+        "projectStage": { "type": "string", "enum": ["launch", "permit_received", "under_construction", "occupancy_within_year", "last_apartments", "special_offers"] },
+        "specFileUrl": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "pending", "published", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectName", "city", "status", "createdAt"]
+    },
+    "ApartmentType": {
+      "title": "Apartment Type",
+      "description": "A specific type of apartment within a project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "apartmentTypeName": { "type": "string" },
+        "unitsCount": { "type": "number" },
+        "area": { "type": "number" },
+        "balconyArea": { "type": "number" },
+        "storage": { "type": "boolean" },
+        "parking": { "type": "number" },
+        "startingPrice": { "type": "number" },
+        "notes": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["projectId", "apartmentTypeName", "isActive"]
+    },
+    "ApartmentPlan": {
+      "title": "Apartment Plan",
+      "description": "A floor plan for an apartment type.",
+      "type": "object",
+      "properties": {
+        "apartmentTypeId": { "type": "string" },
+        "planName": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "isPrimary": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["apartmentTypeId", "fileUrl", "isPrimary"]
+    },
+    "PropertyListing": {
+      "title": "Property Listing",
+      "description": "A private property for sale.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "country": { "type": "string" },
+        "city": { "type": "string" },
+        "rooms": { "type": "number" },
+        "builtArea": { "type": "number" },
+        "balconySize": { "type": "number" },
+        "hasMamad": { "type": "boolean" },
+        "floor": { "type": "number" },
+        "totalFloors": { "type": "number" },
+        "yearBuilt": { "type": "number" },
+        "hasElevator": { "type": "boolean" },
+        "hasAC": { "type": "boolean" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "published", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "city", "rooms", "price", "status", "createdAt"]
+    },
+    "MediaFile": {
+      "title": "Media File",
+      "description": "An image or video associated with a listing.",
+      "type": "object",
+      "properties": {
+        "entityType": { "type": "string", "enum": ["project", "property", "plan"] },
+        "entityId": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "url": { "type": "string" },
+        "isPrimary": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["entityType", "entityId", "url", "isPrimary"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "A system notification for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "isRead", "createdAt"]
+    },
+    "AIAgent": {
+      "title": "AI Agent",
+      "description": "An AI agent specialized in a business domain.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "paused", "review", "error"] },
+        "score": { "type": "number" },
+        "description": { "type": "string" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "status"]
+    },
+    "AIReport": {
+      "title": "AI Report",
+      "description": "A report uploaded and analyzed by AI agents.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "uploadedBy": { "type": "string" },
+        "analysis": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "analyzed", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "status", "createdAt"]
+    },
+    "AITask": {
+      "title": "AI Task",
+      "description": "A task assigned to or generated by an AI agent.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "agentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "completed", "failed"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "agentId", "status", "priority"]
+    },
+    "AIApproval": {
+      "title": "AI Approval",
+      "description": "An action that requires human approval before execution.",
+      "type": "object",
+      "properties": {
+        "actionType": { "type": "string" },
+        "summary": { "type": "string" },
+        "agentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionType", "summary", "agentId", "status"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A user of the system with specific roles and permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "agent", "client_admin", "client_user", "user"] },
+        "tenantId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Deployment": {
+      "title": "Deployment",
+      "description": "A record of a website deployment.",
+      "type": "object",
+      "properties": {
+        "repo": { "type": "string" },
+        "domain": { "type": "string" },
+        "status": { "type": "string", "enum": ["success", "failed", "pending"] },
+        "version": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["repo", "status", "version", "createdAt", "authorUid"]
+    },
+    "SystemLog": {
+      "title": "System Log",
+      "description": "A log entry for system activities.",
+      "type": "object",
+      "properties": {
+        "level": { "type": "string", "enum": ["info", "error", "success", "warning"] },
+        "message": { "type": "string" },
+        "source": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["level", "message", "source", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A product listed in the marketplace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "manufacturer": { "type": "string" },
+        "importer": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["pending", "active", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "price", "status", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A purchase order in the marketplace.",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "productId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["created", "paid", "pending_delivery", "delivered", "confirmed", "escrow_release_pending", "completed", "dispute"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["held_in_escrow", "pending_approval", "approved_for_release", "released", "refunded"]
+        },
+        "customerConfirmed": { "type": "boolean" },
+        "shippingConfirmed": { "type": "boolean" },
+        "sellerConfirmed": { "type": "boolean" },
+        "escrowReleaseDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "sellerId", "productId", "amount", "status", "paymentStatus", "createdAt"]
+    },
+    "SocialPublication": {
+      "title": "Social Publication",
+      "description": "A record of a social media post for a product.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["Facebook", "Instagram", "LinkedIn", "TikTok", "Telegram", "GoogleBusiness"] },
+        "status": { "type": "string", "enum": ["pending", "published", "failed"] },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "error": { "type": "string" }
+      },
+      "required": ["productId", "platform", "status", "scheduledAt"]
+    }
+  },
+  "firestore": {
+    "/social_posts": {
+      "schema": "SocialPost",
+      "description": "Collection of social media posts for the feed."
+    },
+    "/leads": {
+      "schema": "Lead",
+      "description": "Collection of incoming inquiries and leads."
+    },
+    "/ai_agents": {
+      "schema": "AIAgent",
+      "description": "Collection of AI agents."
+    },
+    "/ai_reports": {
+      "schema": "AIReport",
+      "description": "Collection of AI reports."
+    },
+    "/ai_tasks": {
+      "schema": "AITask",
+      "description": "Collection of AI tasks."
+    },
+    "/ai_approvals": {
+      "schema": "AIApproval",
+      "description": "Collection of AI approvals."
+    },
+    "/users": {
+      "schema": "User",
+      "description": "Collection of system users and their roles."
+    },
+    "/deployments": {
+      "schema": "Deployment",
+      "description": "Collection of deployment records."
+    },
+    "/system_logs": {
+      "schema": "SystemLog",
+      "description": "Collection of system log entries."
+    },
+    "/seo_stats": {
+      "schema": "SEOStat",
+      "description": "Collection of SEO performance stats."
+    },
+    "/project_listings": {
+      "schema": "ProjectListing",
+      "description": "Collection of real estate projects."
+    },
+    "/apartment_types": {
+      "schema": "ApartmentType",
+      "description": "Collection of apartment types for projects."
+    },
+    "/apartment_plans": {
+      "schema": "ApartmentPlan",
+      "description": "Collection of floor plans."
+    },
+    "/property_listings": {
+      "schema": "PropertyListing",
+      "description": "Collection of private property listings."
+    },
+    "/media_files": {
+      "schema": "MediaFile",
+      "description": "Collection of media files for listings."
+    },
+    "/notifications": {
+      "schema": "Notification",
+      "description": "Collection of system notifications."
+    },
+    "/products": {
+      "schema": "Product",
+      "description": "Collection of marketplace products."
+    },
+    "/orders": {
+      "schema": "Order",
+      "description": "Collection of purchase orders."
+    },
+    "/social_publications": {
+      "schema": "SocialPublication",
+      "description": "Collection of social media publications."
+    }
+  }
+}

@@ -1,56 +1,107 @@
 import React from 'react';
+import { motion } from 'motion/react';
+import { useLanguage } from '../context/LanguageContext';
+import { CheckCircle2, Globe, Users, Lightbulb, TrendingUp, Code, Database } from 'lucide-react';
 
 export default function About() {
+  const { t, dir } = useLanguage();
+  const content = t.aboutPage;
+
+  if (!content) return null;
+
+  const icons = [Globe, Lightbulb, Users, TrendingUp, Code, Database];
+
   return (
-    <div className="min-h-screen bg-gray-50 py-24 px-6">
-      <div className="max-w-4xl mx-auto bg-white p-12 rounded-[2rem] shadow-2xl border border-gray-100">
-        <h1 className="text-4xl md:text-5xl font-black text-blue-900 mb-8 uppercase tracking-tight">About Workrocks</h1>
-        
-        <div className="prose prose-lg max-w-none text-gray-700 space-y-6">
-          <p className="text-xl font-light leading-relaxed text-gray-900">
-            Workrocks is an international professional organization focused on advancing professional excellence, innovation, and global collaboration.
-          </p>
-
-          <p>The platform develops and manages:</p>
-          <ul className="list-disc list-inside space-y-2 ml-4">
-            <li>International professional conferences</li>
-            <li>Expert forums and knowledge communities</li>
-            <li>Professional training and courses</li>
-            <li>Strategic consulting and business advisory</li>
-            <li>Cross-border professional collaboration</li>
-          </ul>
-
-          <p>
-            Workrocks supports entrepreneurs, companies, and professionals throughout the entire business lifecycle — from early development and growth to expansion, restructuring, and operational optimization.
-          </p>
-
-          <h2 className="text-2xl font-black text-blue-900 mt-12 mb-4">Vision</h2>
-          <p>
-            To become a global professional authority platform where experts, professionals, and organizations collaborate to shape professional standards, exchange strategic knowledge, and strengthen industries worldwide.
-          </p>
-
-          <h2 className="text-2xl font-black text-blue-900 mt-12 mb-4">Mission</h2>
-          <p>
-            To create a trusted environment where professionals can share knowledge, access expertise, and develop solutions that contribute to stronger businesses and more effective professional ecosystems.
-          </p>
-
-          <h2 className="text-2xl font-black text-blue-900 mt-12 mb-4">Core Principles</h2>
-          <div className="space-y-6">
-            <div>
-              <h3 className="font-bold text-gray-900">Professional Qualification</h3>
-              <p>Access to Workrocks is granted to active professionals and experts according to their professional field and verification level.</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900">Knowledge Before Exposure</h3>
-              <p>The platform prioritizes depth, expertise, and practical professional experience over marketing or promotional visibility.</p>
-            </div>
-            <div>
-              <h3 className="font-bold text-gray-900">Structured Professional Dialogue</h3>
-              <p>Discussions take place within curated professional environments designed to encourage meaningful exchange and responsible knowledge sharing.</p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-white">
+      {/* Hero Section */}
+      <section className="relative py-20 bg-blue-900 text-white overflow-hidden">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.2)_0%,transparent_50%)]" />
         </div>
-      </div>
+        <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-5xl md:text-7xl font-black mb-8 tracking-tight"
+          >
+            {content.title}
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-xl md:text-2xl font-light max-w-3xl leading-relaxed opacity-90"
+          >
+            {content.intro}
+          </motion.p>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+            <motion.div 
+              initial={{ opacity: 0, x: dir === 'rtl' ? 20 : -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="space-y-8"
+            >
+              <div className="p-8 bg-blue-50 rounded-3xl border border-blue-100">
+                <p className="text-xl text-blue-900 leading-relaxed font-medium">
+                  {content.specialization}
+                </p>
+              </div>
+              <div className="p-8 bg-stone-50 rounded-3xl border border-stone-100">
+                <p className="text-xl text-stone-800 leading-relaxed">
+                  {content.consulting}
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, x: dir === 'rtl' ? -20 : 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="bg-white p-8 rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100"
+            >
+              <h2 className="text-3xl font-black text-blue-900 mb-8">{content.offeringTitle}</h2>
+              <ul className="space-y-6">
+                {content.offerings.map((item: string, index: number) => {
+                  const Icon = icons[index % icons.length];
+                  return (
+                    <motion.li 
+                      key={index}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      viewport={{ once: true }}
+                      className="flex items-start gap-4"
+                    >
+                      <div className="mt-1 bg-blue-100 p-2 rounded-lg">
+                        <Icon className="w-5 h-5 text-blue-900" />
+                      </div>
+                      <span className="text-lg text-gray-700 font-medium">{item}</span>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          </div>
+
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-24 text-center max-w-4xl mx-auto"
+          >
+            <div className="h-px bg-gradient-to-r from-transparent via-blue-200 to-transparent mb-12" />
+            <p className="text-2xl md:text-4xl font-black text-blue-900 leading-tight italic">
+              "{content.vision}"
+            </p>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }

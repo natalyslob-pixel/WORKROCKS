@@ -1,17 +1,43 @@
-@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700;800&family=Montserrat:wght@400;700;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Assistant", "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #001A3D;
-  --color-royal: #0047AB;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", sans-serif;
+  
+  --color-enterprise-blue: #002147;
+  --color-enterprise-gold: #D4AF37;
+  --color-enterprise-gold-dark: #B8860B;
+  --color-enterprise-light: #F8F9FA;
 }
 
-body {
-  font-family: var(--font-sans);
-  transition: all 0.3s ease;
+@layer base {
+  body {
+    @apply bg-white text-slate-900 font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display tracking-tight;
+  }
 }
 
-.hero-gradient {
-  background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-royal) 100%);
+@layer utilities {
+  .hero-gradient {
+    background: radial-gradient(circle at 0% 0%, #003366 0%, #002147 100%);
+  }
+  
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+  
+  .gold-button {
+    @apply bg-enterprise-gold text-black font-black uppercase tracking-widest px-10 py-5 rounded-full shadow-xl hover:bg-enterprise-gold-dark hover:scale-105 transition-all duration-300 active:scale-95 border border-white/20 text-lg;
+  }
+  
+  .white-button {
+    @apply bg-white text-enterprise-gold font-black uppercase tracking-widest px-10 py-5 rounded-full shadow-xl hover:bg-slate-50 hover:scale-105 transition-all duration-300 active:scale-95 border border-enterprise-gold/20 text-lg;
+  }
+  
+  .blue-outline-button {
+    @apply border-2 border-enterprise-blue text-enterprise-blue font-black uppercase tracking-widest px-8 py-4 rounded-full hover:bg-enterprise-blue hover:text-white transition-all duration-300;
+  }
 }
